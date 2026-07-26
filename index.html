@@ -1,274 +1,450 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TrimCloud — Cloud Cost Savings Calculator</title>
-<meta name="description" content="Interactive calculator: see how much TrimCloud could cut from your monthly cloud bill, and which plan fits your workloads.">
+<meta name="description" content="Estimate how much you could save on your cloud bill with TrimCloud. Adjust your monthly spend, workload count and on-demand percentage to see instant monthly and annual savings.">
+<meta property="og:type" content="website">
 <meta property="og:title" content="TrimCloud — Cloud Cost Savings Calculator">
-<meta property="og:description" content="Punch in your cloud spend and see your estimated savings instantly.">
-<meta name="twitter:card" content="summary">
-<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%232fd8a0"/><path d="M20 40c-5 0-9-4-9-9 0-4.6 3.4-8.3 7.8-8.9C20.3 16.9 25.2 13 31 13c6.3 0 11.6 4.6 12.7 10.6C48.9 24.4 53 28.9 53 34.4c0 6-4.9 10.6-11 10.6H20z" fill="white" opacity="0.95"/></svg>'>
+<meta property="og:description" content="See your estimated monthly and annual cloud savings in seconds.">
+<meta property="og:url" content="https://yuchen814.github.io/trimcloud/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TrimCloud — Cloud Cost Savings Calculator">
+<meta name="twitter:description" content="See your estimated monthly and annual cloud savings in seconds.">
 <style>
-  :root{
-    --bg:#070b16;
-    --panel:rgba(255,255,255,.045);
-    --border:rgba(255,255,255,.09);
-    --text:#e8edf6;
-    --muted:#93a0b4;
-    --accent:#2fd8a0;
-    --accent-2:#38bdf8;
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --bg: #070b18;
+    --bg-soft: #0d1428;
+    --card: #121a33;
+    --card-2: #172142;
+    --line: #24305c;
+    --text: #eef2ff;
+    --muted: #97a3c9;
+    --accent: #45e0a8;
+    --accent-2: #4b8cff;
+    --accent-soft: rgba(69, 224, 168, .12);
+    --radius: 16px;
   }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
     background:
-      radial-gradient(1100px 520px at 82% -10%, rgba(56,189,248,.14), transparent 60%),
-      radial-gradient(900px 520px at 8% -5%, rgba(47,216,160,.13), transparent 55%),
+      radial-gradient(1100px 620px at 12% -8%, #1c2c5e 0%, transparent 60%),
+      radial-gradient(900px 520px at 92% 4%, #123f3a 0%, transparent 58%),
       var(--bg);
-    color:var(--text);
-    line-height:1.55;
-    min-height:100vh;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Noto Sans", sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
   }
-  .wrap{max-width:1000px;margin:0 auto;padding:0 20px}
 
-  header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
-  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.02em}
-  .logo svg{display:block}
-  .logo .cloud{color:var(--accent)}
-  .cta{
-    display:inline-block;background:linear-gradient(135deg,var(--accent),#1fb587);
-    color:#04120c;font-weight:700;font-size:14px;text-decoration:none;
-    padding:10px 18px;border-radius:10px;
-  }
-  .cta:hover{filter:brightness(1.08)}
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 22px; }
 
-  .hero{text-align:center;padding:44px 0 28px}
-  .pill{
-    display:inline-block;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
-    color:var(--accent);border:1px solid rgba(47,216,160,.35);background:rgba(47,216,160,.08);
-    padding:5px 12px;border-radius:999px;margin-bottom:18px;
+  /* ---------- header ---------- */
+  header { padding: 40px 0 8px; }
+  .brand { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 1.2rem; letter-spacing: -.02em; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    display: grid; place-items: center; color: #06231a; font-weight: 900; font-size: 1.02rem;
   }
-  h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.03em;line-height:1.12}
-  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero p{color:var(--muted);max-width:620px;margin:16px auto 0;font-size:17px}
 
-  .card{
-    background:var(--panel);border:1px solid var(--border);border-radius:18px;
-    backdrop-filter:blur(6px);
+  /* ---------- hero ---------- */
+  .hero { padding: 34px 0 30px; max-width: 750px; }
+  .pill {
+    display: inline-block; padding: 6px 13px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid rgba(69, 224, 168, .3);
+    font-size: .76rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
   }
-  .calc{display:grid;grid-template-columns:1.05fr .95fr;gap:0;margin:30px 0;overflow:hidden}
-  .inputs{padding:28px;border-right:1px solid var(--border)}
-  .inputs h2,.plans h2{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
-  .group{margin-bottom:20px}
-  label{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:600;margin-bottom:8px}
-  label .val{color:var(--accent);font-variant-numeric:tabular-nums}
-  .field{display:flex;align-items:center;background:#0d1424;border:1px solid var(--border);border-radius:10px;transition:border-color .15s, box-shadow .15s}
-  .field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,216,160,.15)}
-  .field .unit{color:var(--muted);font-size:14px;padding:0 12px;white-space:nowrap}
-  .field input[type=number]{
-    flex:1;min-width:0;background:transparent;border:0;outline:none;color:var(--text);
-    font-size:16px;padding:12px 12px;font-variant-numeric:tabular-nums;
+  h1 {
+    font-size: clamp(2.1rem, 6vw, 3.5rem); line-height: 1.08; margin: 18px 0 0;
+    letter-spacing: -.035em; font-weight: 800;
   }
-  .field input[type=number]:first-child{padding-left:14px}
-  input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;height:32px}
-  .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+  h1 .grad {
+    background: linear-gradient(100deg, var(--accent) 10%, var(--accent-2) 90%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+  }
+  .sub { color: var(--muted); font-size: clamp(1rem, 2.3vw, 1.16rem); margin: 18px 0 0; }
 
-  .results{padding:28px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,rgba(47,216,160,.07),rgba(56,189,248,.05))}
-  .res-label{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-  .monthly{
-    font-size:clamp(40px,6vw,58px);font-weight:800;letter-spacing:-.03em;line-height:1.1;
-    background:linear-gradient(90deg,var(--accent),var(--accent-2));
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    font-variant-numeric:tabular-nums;margin:6px 0 2px;
+  /* ---------- calculator ---------- */
+  .calc {
+    display: grid; grid-template-columns: 1.06fr .94fr; gap: 26px;
+    background: linear-gradient(180deg, var(--card) 0%, var(--bg-soft) 100%);
+    border: 1px solid var(--line); border-radius: 22px;
+    padding: 30px; margin: 8px 0 30px;
+    box-shadow: 0 26px 60px rgba(0, 0, 0, .42);
   }
-  .permo{color:var(--muted);font-size:15px;margin-bottom:16px}
-  .annual{font-size:18px}
-  .annual strong{font-size:24px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-  .fine{font-size:12px;color:var(--muted);margin-top:18px;border-top:1px solid var(--border);padding-top:12px}
+  @media (max-width: 820px) { .calc { grid-template-columns: 1fr; gap: 22px; padding: 22px; } }
 
-  .plans{padding:6px 0 10px}
-  .rec{
-    display:block;text-align:center;font-size:16px;margin-bottom:18px;
-    background:rgba(47,216,160,.08);border:1px solid rgba(47,216,160,.3);
-    border-radius:12px;padding:14px 18px;
+  .panel-title {
+    font-size: .74rem; font-weight: 800; letter-spacing: .13em;
+    text-transform: uppercase; color: var(--muted); margin: 0 0 20px;
   }
-  .rec strong{color:var(--accent)}
-  .plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  .plan{position:relative;padding:22px;text-align:left;transition:border-color .15s, transform .15s}
-  .plan h3{font-size:17px;letter-spacing:-.01em}
-  .plan .price{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px}
-  .plan .price small{font-size:13px;font-weight:600;color:var(--muted)}
-  .plan p{color:var(--muted);font-size:14px}
-  .plan .tag{
-    display:none;position:absolute;top:-11px;right:14px;font-size:11px;font-weight:700;
-    letter-spacing:.06em;text-transform:uppercase;color:#04120c;
-    background:linear-gradient(135deg,var(--accent),#1fb587);padding:4px 10px;border-radius:999px;
+
+  .field { margin-bottom: 26px; }
+  .field:last-child { margin-bottom: 0; }
+  .field-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 9px; }
+  .field-head label { font-weight: 650; font-size: .95rem; }
+
+  .num-wrap { position: relative; flex: 0 0 auto; }
+  .num-wrap .affix {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    color: var(--muted); font-size: .9rem; pointer-events: none; font-weight: 600;
   }
-  .plan.active{border-color:var(--accent);transform:translateY(-2px)}
-  .plan.active .tag{display:inline-block}
+  .num-wrap.pre .affix { left: 11px; }
+  .num-wrap.post .affix { right: 11px; }
 
-  footer{margin:44px 0 30px;text-align:center;color:var(--muted);font-size:13px}
+  input[type="number"] {
+    width: 132px; padding: 9px 12px; border-radius: 10px;
+    border: 1px solid var(--line); background: #0a1022; color: var(--text);
+    font: inherit; font-weight: 700; font-size: .98rem; text-align: right;
+    -moz-appearance: textfield;
+  }
+  .num-wrap.pre input[type="number"] { padding-left: 26px; }
+  .num-wrap.post input[type="number"] { padding-right: 28px; }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"]:focus-visible,
+  input[type="range"]:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
 
-  @media (max-width:820px){
-    .calc{grid-template-columns:1fr}
-    .inputs{border-right:0;border-bottom:1px solid var(--border)}
-    .plan-grid{grid-template-columns:1fr}
-    .plan{text-align:center}
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 22px; background: transparent; cursor: pointer; margin: 0; display: block;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px; border-radius: 999px; background: #1e2950;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 20px; height: 20px; margin-top: -7px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border: 3px solid #0b1327;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .5);
+  }
+  input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; background: #1e2950; }
+  input[type="range"]::-moz-range-thumb {
+    width: 16px; height: 16px; border-radius: 50%; border: 3px solid #0b1327;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  }
+  .scale { display: flex; justify-content: space-between; color: #6d7ba6; font-size: .74rem; margin-top: 2px; }
+
+  /* ---------- results ---------- */
+  .results {
+    background: linear-gradient(170deg, var(--card-2) 0%, #101838 100%);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 26px; display: flex; flex-direction: column; gap: 18px;
+  }
+  .result-block { text-align: center; }
+  .result-label {
+    font-size: .73rem; font-weight: 800; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 4px;
+  }
+  .big {
+    font-size: clamp(2.4rem, 8vw, 3.15rem); font-weight: 850; line-height: 1.05;
+    letter-spacing: -.035em; color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .med {
+    font-size: clamp(1.35rem, 4.6vw, 1.75rem); font-weight: 800; line-height: 1.15;
+    letter-spacing: -.025em; color: var(--text); font-variant-numeric: tabular-nums;
+  }
+  .divider { height: 1px; background: var(--line); }
+
+  .plan {
+    border-radius: 13px; padding: 17px 18px;
+    background: var(--accent-soft); border: 1px solid rgba(69, 224, 168, .32);
+  }
+  .plan-label {
+    font-size: .73rem; font-weight: 800; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 7px;
+  }
+  .plan-name { font-size: 1.42rem; font-weight: 800; letter-spacing: -.02em; }
+  .plan-name span { color: var(--accent); }
+  .plan-price { font-size: 1.02rem; font-weight: 750; margin-top: 3px; }
+  .plan-why { color: var(--muted); font-size: .87rem; margin-top: 7px; }
+
+  .disclaimer { color: #6d7ba6; font-size: .78rem; text-align: center; margin: 0; }
+
+  /* ---------- plan grid ---------- */
+  h2 {
+    font-size: clamp(1.5rem, 4vw, 2rem); letter-spacing: -.03em;
+    margin: 46px 0 6px; font-weight: 800;
+  }
+  .section-sub { color: var(--muted); margin: 0 0 22px; }
+
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 760px) { .plans { grid-template-columns: 1fr; } }
+  .tier {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 22px; transition: border-color .18s, transform .18s;
+  }
+  .tier.active {
+    border-color: var(--accent); transform: translateY(-3px);
+    box-shadow: 0 0 0 1px var(--accent), 0 16px 38px rgba(69, 224, 168, .14);
+  }
+  .tier-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .tier h3 { margin: 0; font-size: 1.16rem; letter-spacing: -.02em; }
+  .tier-badge {
+    font-size: .64rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase;
+    color: #06231a; background: var(--accent); padding: 3px 9px; border-radius: 999px;
+    visibility: hidden; flex: 0 0 auto;
+  }
+  .tier.active .tier-badge { visibility: visible; }
+  .tier-price { font-size: 1.85rem; font-weight: 850; letter-spacing: -.035em; }
+  .tier-price small { font-size: .82rem; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+  .tier p { color: var(--muted); margin: 8px 0 0; font-size: .93rem; }
+
+  footer {
+    margin: 52px 0 40px; padding-top: 22px; border-top: 1px solid var(--line);
+    color: #6d7ba6; font-size: .84rem;
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
   }
 </style>
 </head>
 <body>
+
 <div class="wrap">
 
   <header>
-    <div class="logo">
-      <svg class="cloud" width="26" height="26" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <path d="M20 44c-6.1 0-11-4.9-11-11 0-5.6 4.2-10.2 9.6-10.9C20.1 15.5 25.5 11 32 11c7.4 0 13.5 5.8 14 13.1C51.6 25.3 56 30.1 56 36c0 6.6-5.4 12-12 12H20z" fill="currentColor" opacity=".9"/>
-        <path d="M24 36l16-8M24 28l16 8" stroke="#070b16" stroke-width="3.5" stroke-linecap="round"/>
-      </svg>
-      Trim<span style="color:var(--accent)">Cloud</span>
-    </div>
-    <a class="cta" href="#calc">Estimate my savings</a>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">T</span> TrimCloud</div>
   </header>
 
   <section class="hero">
-    <span class="pill">Launch week</span>
-    <h1>Stop overpaying for cloud.<br><span class="grad">See your savings in seconds.</span></h1>
-    <p>TrimCloud automatically rightsizes workloads and shifts wasteful on-demand spend to smarter commitments. Drag, type, and watch your number.</p>
+    <span class="pill">Cloud cost savings calculator</span>
+    <h1>Stop overpaying for <span class="grad">idle cloud capacity.</span></h1>
+    <p class="sub">
+      TrimCloud finds waste across your on-demand spend and right-sizes every workload.
+      Move the sliders to see what you could be saving each month.
+    </p>
   </section>
 
-  <section id="calc" class="card calc" aria-label="Savings calculator">
-    <div class="inputs">
-      <h2>Your cloud today</h2>
+  <!-- ============ CALCULATOR ============ -->
+  <section class="calc" aria-labelledby="calc-heading">
+    <h2 id="calc-heading" class="visually-hidden">Savings calculator</h2>
 
-      <div class="group">
-        <label for="spend">Current monthly cloud spend</label>
-        <div class="field">
-          <span class="unit">$</span>
-          <input id="spend" type="number" inputmode="decimal" min="0" step="100" value="25000" placeholder="0">
-          <span class="unit">/ month</span>
+    <div>
+      <p class="panel-title">Your current setup</p>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="spend">Current monthly cloud spend</label>
+          <span class="num-wrap pre">
+            <span class="affix">$</span>
+            <input type="number" id="spend" value="24000" min="0" step="100" inputmode="decimal">
+          </span>
         </div>
+        <input type="range" id="spend_r" value="24000" min="0" max="100000" step="500"
+               aria-label="Current monthly cloud spend slider">
+        <div class="scale"><span>$0</span><span>$100k+</span></div>
       </div>
 
-      <div class="group">
-        <label for="workloads">Number of workloads</label>
-        <div class="field">
-          <input id="workloads" type="number" inputmode="numeric" min="0" step="1" value="12" placeholder="0">
-          <span class="unit">workloads</span>
+      <div class="field">
+        <div class="field-head">
+          <label for="workloads">Number of workloads</label>
+          <span class="num-wrap">
+            <input type="number" id="workloads" value="12" min="0" step="1" inputmode="numeric">
+          </span>
         </div>
-        <div class="hint">Services, apps, or clusters you run.</div>
+        <input type="range" id="workloads_r" value="12" min="0" max="100" step="1"
+               aria-label="Number of workloads slider">
+        <div class="scale"><span>0</span><span>100+</span></div>
       </div>
 
-      <div class="group">
-        <label for="pct">Spend still on-demand <span class="val" id="pctOut">60%</span></label>
-        <input id="pct" type="range" min="0" max="100" step="1" value="60">
-        <div class="hint">The share of your bill not covered by reservations or savings plans.</div>
+      <div class="field">
+        <div class="field-head">
+          <label for="ondemand">Percent of spend still on-demand</label>
+          <span class="num-wrap post">
+            <span class="affix">%</span>
+            <input type="number" id="ondemand" value="65" min="0" max="100" step="1" inputmode="decimal">
+          </span>
+        </div>
+        <input type="range" id="ondemand_r" value="65" min="0" max="100" step="1"
+               aria-label="Percent of spend still on-demand slider">
+        <div class="scale"><span>0%</span><span>100%</span></div>
       </div>
     </div>
 
     <div class="results" aria-live="polite">
-      <span class="res-label">Estimated savings with TrimCloud</span>
-      <div class="monthly" id="monthly">$4,740</div>
-      <div class="permo">per month</div>
-      <div class="annual">That's <strong id="annual">$56,880</strong> back every year.</div>
-      <div class="fine">Estimate assumes ~28% savings on your on-demand spend plus $45/workload/month from automated rightsizing. Illustrative, not a quote.</div>
+      <div class="result-block">
+        <div class="result-label">Estimated monthly savings</div>
+        <div class="big" id="out-monthly">$0</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="result-block">
+        <div class="result-label">Estimated annual savings</div>
+        <div class="med" id="out-annual">$0</div>
+      </div>
+
+      <div class="plan">
+        <div class="plan-label">Recommended plan</div>
+        <div class="plan-name">TrimCloud <span id="out-plan">Starter</span></div>
+        <div class="plan-price" id="out-price">Free</div>
+        <div class="plan-why" id="out-why">Based on 0 workloads.</div>
+      </div>
+
+      <p class="disclaimer">Estimates only — your actual savings depend on your workload mix.</p>
     </div>
   </section>
 
-  <section class="plans" aria-label="Recommended plan">
-    <h2>Your plan</h2>
-    <div class="rec" aria-live="polite">
-      Based on <strong id="recWl">12 workloads</strong>, we recommend
-      <strong id="recName">Growth</strong> at <strong id="recPrice">$199/mo</strong>
-      <span id="recWhy">(up to 25 workloads)</span>.
-    </div>
-    <div class="plan-grid">
-      <div class="plan card" data-plan="Starter">
-        <span class="tag">Recommended</span>
-        <h3>Starter</h3>
-        <div class="price">Free</div>
-        <p>Up to 3 workloads</p>
-      </div>
-      <div class="plan card" data-plan="Growth">
-        <span class="tag">Recommended</span>
-        <h3>Growth</h3>
-        <div class="price">$199<small>/mo</small></div>
-        <p>Up to 25 workloads</p>
-      </div>
-      <div class="plan card" data-plan="Scale">
-        <span class="tag">Recommended</span>
-        <h3>Scale</h3>
-        <div class="price">$499<small>/mo</small></div>
-        <p>Unlimited workloads</p>
-      </div>
-    </div>
-  </section>
+  <!-- ============ PLANS ============ -->
+  <h2>Simple, predictable pricing</h2>
+  <p class="section-sub">Your recommended plan is highlighted as you adjust the calculator.</p>
 
-  <footer>© 2026 TrimCloud, Inc. · Estimates are illustrative and based on typical customer results.</footer>
+  <div class="plans">
+    <div class="tier" id="tier-starter">
+      <div class="tier-top"><h3>Starter</h3><span class="tier-badge">Recommended</span></div>
+      <div class="tier-price">Free</div>
+      <p>Up to 3 workloads. Core cost visibility and waste alerts.</p>
+    </div>
+    <div class="tier" id="tier-growth">
+      <div class="tier-top"><h3>Growth</h3><span class="tier-badge">Recommended</span></div>
+      <div class="tier-price">$199<small> /mo</small></div>
+      <p>Up to 25 workloads. Automated right-sizing and commitment planning.</p>
+    </div>
+    <div class="tier" id="tier-scale">
+      <div class="tier-top"><h3>Scale</h3><span class="tier-badge">Recommended</span></div>
+      <div class="tier-price">$499<small> /mo</small></div>
+      <p>Unlimited workloads. Multi-account rollouts, SSO and priority support.</p>
+    </div>
+  </div>
+
+  <footer>
+    <span>© <span id="year">2026</span> TrimCloud</span>
+    <span>Cloud cost savings calculator</span>
+  </footer>
+
 </div>
 
 <script>
 (function () {
-  var spendEl = document.getElementById('spend');
-  var wlEl = document.getElementById('workloads');
-  var pctEl = document.getElementById('pct');
+  "use strict";
 
-  var fmt = new Intl.NumberFormat('en-US', {
-    style: 'currency', currency: 'USD', maximumFractionDigits: 0
-  });
+  var SAVINGS_RATE   = 0.28; // share of on-demand spend TrimCloud typically recovers
+  var PER_WORKLOAD   = 45;   // $/workload/month of tuning savings
+  var MAX_SPEND      = 1e12; // sanity ceiling so absurd input can't break formatting
+  var MAX_WORKLOADS  = 1e6;
 
-  var PLANS = [
-    { name: 'Starter', priceLabel: 'Free',    limit: 3,        why: '(free, up to 3 workloads)' },
-    { name: 'Growth',  priceLabel: '$199/mo', limit: 25,       why: '(up to 25 workloads)' },
-    { name: 'Scale',   priceLabel: '$499/mo', limit: Infinity, why: '(unlimited workloads)' }
-  ];
+  var PLANS = {
+    starter: { name: "Starter", price: "Free",       limit: 3,        el: "tier-starter" },
+    growth:  { name: "Growth",  price: "$199 / mo",  limit: 25,       el: "tier-growth"  },
+    scale:   { name: "Scale",   price: "$499 / mo",  limit: Infinity, el: "tier-scale"   }
+  };
 
-  // Safe numeric read: blank / invalid / negative -> 0, optionally capped.
-  function read(el, max) {
-    var v = parseFloat(el.value);
-    if (!isFinite(v) || v < 0) v = 0;
-    if (max !== undefined && v > max) v = max;
-    return v;
+  function $(id) { return document.getElementById(id); }
+
+  var el = {
+    spend: $("spend"), spendR: $("spend_r"),
+    workloads: $("workloads"), workloadsR: $("workloads_r"),
+    ondemand: $("ondemand"), ondemandR: $("ondemand_r"),
+    outMonthly: $("out-monthly"), outAnnual: $("out-annual"),
+    outPlan: $("out-plan"), outPrice: $("out-price"), outWhy: $("out-why")
+  };
+
+  // Blank, "abc", "-5", Infinity and NaN all collapse to a safe number in [min, max].
+  function clean(raw, max) {
+    var n = parseFloat(raw);
+    if (!isFinite(n) || n < 0) { return 0; }
+    return n > max ? max : n;
   }
 
-  function update() {
-    var spend = read(spendEl);
-    var workloads = Math.floor(read(wlEl));
-    var pct = read(pctEl, 100);
+  var money = (typeof Intl !== "undefined" && Intl.NumberFormat)
+    ? new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 })
+    : null;
 
-    document.getElementById('pctOut').textContent = pct + '%';
+  function fmt(n) {
+    if (!isFinite(n) || n < 0) { n = 0; }
+    n = Math.round(n);
+    if (money) { return money.format(n); }
+    return "$" + n.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
 
-    var monthly = (spend * (pct / 100) * 0.28) + (workloads * 45);
-    if (!isFinite(monthly) || monthly < 0) monthly = 0;
+  function pickPlan(workloads) {
+    if (workloads <= PLANS.starter.limit) { return PLANS.starter; }
+    if (workloads <= PLANS.growth.limit)  { return PLANS.growth; }
+    return PLANS.scale;
+  }
 
-    document.getElementById('monthly').textContent = fmt.format(monthly);
-    document.getElementById('annual').textContent = fmt.format(monthly * 12);
+  function render() {
+    var spend     = clean(el.spend.value, MAX_SPEND);
+    var workloads = Math.floor(clean(el.workloads.value, MAX_WORKLOADS));
+    var ondemand  = clean(el.ondemand.value, 100); // percent, hard-capped at 100
 
-    var plan = PLANS[0];
-    for (var i = 0; i < PLANS.length; i++) {
-      if (workloads <= PLANS[i].limit) { plan = PLANS[i]; break; }
-    }
+    var monthly = (spend * (ondemand / 100) * SAVINGS_RATE) + (workloads * PER_WORKLOAD);
+    if (!isFinite(monthly) || monthly < 0) { monthly = 0; }
 
-    document.getElementById('recWl').textContent =
-      workloads + (workloads === 1 ? ' workload' : ' workloads');
-    document.getElementById('recName').textContent = plan.name;
-    document.getElementById('recPrice').textContent = plan.priceLabel;
-    document.getElementById('recWhy').textContent = plan.why;
+    el.outMonthly.textContent = fmt(monthly);
+    el.outAnnual.textContent  = fmt(monthly * 12);
 
-    var cards = document.querySelectorAll('.plan');
-    for (var j = 0; j < cards.length; j++) {
-      cards[j].classList.toggle('active', cards[j].getAttribute('data-plan') === plan.name);
+    var plan = pickPlan(workloads);
+    el.outPlan.textContent  = plan.name;
+    el.outPrice.textContent = plan.price;
+    el.outWhy.textContent   = "Based on " + workloads +
+      (workloads === 1 ? " workload." : " workloads.");
+
+    for (var key in PLANS) {
+      if (Object.prototype.hasOwnProperty.call(PLANS, key)) {
+        var tier = $(PLANS[key].el);
+        if (tier) {
+          if (key === (plan === PLANS.starter ? "starter" : plan === PLANS.growth ? "growth" : "scale")) {
+            tier.classList.add("active");
+          } else {
+            tier.classList.remove("active");
+          }
+        }
+      }
     }
   }
 
-  [spendEl, wlEl, pctEl].forEach(function (el) {
-    el.addEventListener('input', update);
-  });
+  // Keep a number box and its slider in sync, then recompute.
+  function link(box, slider) {
+    var sliderMax = parseFloat(slider.max);
 
-  update();
+    box.addEventListener("input", function () {
+      var v = clean(box.value, Infinity);
+      slider.value = v > sliderMax ? sliderMax : v;
+      render();
+    });
+
+    // On commit (blur / Enter), normalise anything unusable back to a real number.
+    box.addEventListener("change", function () {
+      var n = parseFloat(box.value);
+      if (!isFinite(n) || n < 0) { box.value = 0; }
+      if (box === el.ondemand && n > 100) { box.value = 100; }
+      var v = clean(box.value, Infinity);
+      slider.value = v > sliderMax ? sliderMax : v;
+      render();
+    });
+
+    slider.addEventListener("input", function () {
+      box.value = slider.value;
+      render();
+    });
+  }
+
+  link(el.spend, el.spendR);
+  link(el.workloads, el.workloadsR);
+  link(el.ondemand, el.ondemandR);
+
+  $("year").textContent = new Date().getFullYear();
+  render();
 })();
 </script>
+
 </body>
 </html>
